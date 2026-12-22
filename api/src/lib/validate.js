@@ -761,9 +761,7 @@ function validateEditionStats(issues, path, value) {
 }
 
 /**
- * La call for speaker: dove si candida un talk e in quali giorni. Tutti i
- * campi vuoti valgono "nessuna call"; il link serve appena c'e qualcos'altro,
- * perche senza non ci sarebbe niente da aprire.
+ * Le call gia configurate senza il flag restano abilitate.
  */
 function validateCallForSpeakers(issues, path, value) {
     if (value === undefined || value === null) return undefined;
@@ -771,7 +769,8 @@ function validateCallForSpeakers(issues, path, value) {
 
     const empty = ['url', 'opensOn', 'closesOn', 'note']
         .every((key) => value[key] === undefined || value[key] === null || value[key] === '');
-    if (empty) return undefined;
+    const enabled = flag(issues, `${path}.enabled`, value.enabled, !empty);
+    if (empty && enabled === false) return undefined;
 
     const opensOn = calendarDate(issues, `${path}.opensOn`, value.opensOn);
     const closesOn = calendarDate(issues, `${path}.closesOn`, value.closesOn);
@@ -780,7 +779,8 @@ function validateCallForSpeakers(issues, path, value) {
     }
 
     return compact({
-        url: webUrl(issues, `${path}.url`, value.url, { required: true }),
+        enabled,
+        url: webUrl(issues, `${path}.url`, value.url, { required: enabled === true }),
         opensOn,
         closesOn,
         note: text(issues, `${path}.note`, value.note, { max: 400 })

@@ -1532,6 +1532,10 @@
 
                     <fieldset class="field field-wide ga-stats">
                         <legend>Call for speaker</legend>
+                        <label class="field-check">
+                            <input type="checkbox" role="switch" data-field="cfp.enabled"> Abilita la call for speaker
+                        </label>
+                        <span class="field-error" data-error-for="cfp.enabled" hidden></span>
                         <div class="ga-stats-grid ga-cfp-grid">
                             <label class="ga-cfp-url">Link per candidarsi
                                 <input type="url" data-field="cfp.url" autocomplete="off" spellcheck="false" placeholder="https://sessionize.com/...">
@@ -1552,7 +1556,7 @@
                             </label>
                         </div>
                         <div class="ga-stats-footer">
-                            <span class="field-note">Con il link compilato, la pagina Global Azure mostra la call dall'apertura alla chiusura compresa. Senza data di chiusura resta aperta fino al giorno dell'evento.</span>
+                            <span class="field-note">Se abilitata, la call richiede un link. Disabilitarla la nasconde dal sito senza perdere link, date e testo. Senza data di chiusura resta aperta fino al giorno dell'evento.</span>
                         </div>
                     </fieldset>
 

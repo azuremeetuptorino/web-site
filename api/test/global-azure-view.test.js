@@ -137,3 +137,20 @@ test('a call aperta la hero invita prima a candidarsi', () => {
     assert.match(view.renderCallForSpeakers(edition, NOW), /href="https:\/\/sessionize.com\/ga"/);
     assert.equal(view.renderCallForSpeakers({ ...edition, cfp: { ...edition.cfp, closesOn: '2026-09-01' } }, NOW), '');
 });
+
+test('una call disabilitata non compare nella pagina, nella hero o nel banner in home', () => {
+    const edition = {
+        id: '2027', date: '2027-04-17',
+        registrationUrl: 'https://www.meetup.com/x',
+        cfp: { enabled: false, url: 'https://sessionize.com/ga', closesOn: '2026-12-31' }
+    };
+    assert.equal(view.renderCallForSpeakers(edition, NOW), '');
+    const actions = view.renderHeroActions(edition, 'upcoming', { sessions: [], photos: [] }, NOW);
+    assert.doesNotMatch(actions, /#call-for-speaker/);
+    assert.match(actions, /ga-btn-primary" href="https:\/\/www.meetup.com\/x"/);
+
+    const banner = { dataset: {} };
+    view.renderTeaser(banner, { editions: [edition] }, NOW);
+    assert.doesNotMatch(banner.innerHTML, /Call for speaker/);
+    assert.match(banner.innerHTML, /Scopri il programma/);
+});
