@@ -760,6 +760,33 @@ function validateEditionStats(issues, path, value) {
     return Object.keys(stats).length > 0 ? stats : undefined;
 }
 
+/**
+ * La call for speaker: dove si candida un talk e in quali giorni. Tutti i
+ * campi vuoti valgono "nessuna call"; il link serve appena c'e qualcos'altro,
+ * perche senza non ci sarebbe niente da aprire.
+ */
+function validateCallForSpeakers(issues, path, value) {
+    if (value === undefined || value === null) return undefined;
+    if (!object(issues, path, value)) return undefined;
+
+    const empty = ['url', 'opensOn', 'closesOn', 'note']
+        .every((key) => value[key] === undefined || value[key] === null || value[key] === '');
+    if (empty) return undefined;
+
+    const opensOn = calendarDate(issues, `${path}.opensOn`, value.opensOn);
+    const closesOn = calendarDate(issues, `${path}.closesOn`, value.closesOn);
+    if (opensOn && closesOn && closesOn < opensOn) {
+        add(issues, `${path}.closesOn`, 'deve venire dopo l’apertura');
+    }
+
+    return compact({
+        url: webUrl(issues, `${path}.url`, value.url, { required: true }),
+        opensOn,
+        closesOn,
+        note: text(issues, `${path}.note`, value.note, { max: 400 })
+    });
+}
+
 function validateEditionEntry(issues, path, value, seenIds) {
     if (!object(issues, path, value)) return undefined;
 
@@ -790,6 +817,7 @@ function validateEditionEntry(issues, path, value, seenIds) {
         coverUrl: webUrl(issues, `${path}.coverUrl`, value.coverUrl),
         sessionizeId: sessionizeId(issues, `${path}.sessionizeId`, value.sessionizeId),
         registrationUrl: webUrl(issues, `${path}.registrationUrl`, value.registrationUrl),
+        cfp: validateCallForSpeakers(issues, `${path}.cfp`, value.cfp),
         stats: validateEditionStats(issues, `${path}.stats`, value.stats),
         current: flag(issues, `${path}.current`, value.current, false),
         published: flag(issues, `${path}.published`, value.published, true)

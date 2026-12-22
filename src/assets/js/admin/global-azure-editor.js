@@ -99,6 +99,9 @@ export const gaIndexEditor = createEditorCore({
                 field(row, 'registrationUrl').value = edition.registrationUrl ?? '';
                 field(row, 'coverUrl').value = edition.coverUrl ?? '';
                 field(row, 'sessionizeId').value = edition.sessionizeId ?? '';
+                for (const key of ['url', 'opensOn', 'closesOn', 'note']) {
+                    field(row, `cfp.${key}`).value = edition.cfp?.[key] ?? '';
+                }
                 for (const key of ['attendees', 'sessions', 'speakers', 'tracks']) {
                     field(row, `stats.${key}`).value = edition.stats?.[key] ?? '';
                 }
@@ -121,6 +124,12 @@ export const gaIndexEditor = createEditorCore({
                     registrationUrl: value(row, 'registrationUrl'),
                     coverUrl: value(row, 'coverUrl'),
                     sessionizeId: value(row, 'sessionizeId'),
+                    cfp: {
+                        url: value(row, 'cfp.url'),
+                        opensOn: value(row, 'cfp.opensOn'),
+                        closesOn: value(row, 'cfp.closesOn'),
+                        note: value(row, 'cfp.note')
+                    },
                     stats: {
                         attendees: number(value(row, 'stats.attendees')),
                         sessions: number(value(row, 'stats.sessions')),

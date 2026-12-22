@@ -1531,6 +1531,32 @@
                     </div>
 
                     <fieldset class="field field-wide ga-stats">
+                        <legend>Call for speaker</legend>
+                        <div class="ga-stats-grid ga-cfp-grid">
+                            <label class="ga-cfp-url">Link per candidarsi
+                                <input type="url" data-field="cfp.url" autocomplete="off" spellcheck="false" placeholder="https://sessionize.com/...">
+                                <span class="field-error" data-error-for="cfp.url" hidden></span>
+                            </label>
+                            <label>Apre il
+                                <input type="date" data-field="cfp.opensOn">
+                                <span class="field-error" data-error-for="cfp.opensOn" hidden></span>
+                            </label>
+                            <label>Chiude il
+                                <input type="date" data-field="cfp.closesOn">
+                                <span class="field-error" data-error-for="cfp.closesOn" hidden></span>
+                            </label>
+                            <label class="ga-cfp-note">Testo dell'invito
+                                <textarea data-field="cfp.note" maxlength="400" rows="2"
+                                          placeholder="Vuoto, il sito usa un invito standard."></textarea>
+                                <span class="field-error" data-error-for="cfp.note" hidden></span>
+                            </label>
+                        </div>
+                        <div class="ga-stats-footer">
+                            <span class="field-note">Con il link compilato, la pagina Global Azure mostra la call dall'apertura alla chiusura compresa. Senza data di chiusura resta aperta fino al giorno dell'evento.</span>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="field field-wide ga-stats">
                         <legend>Numeri</legend>
                         <div class="ga-stats-grid">
                             <label>Partecipanti
