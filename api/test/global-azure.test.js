@@ -128,6 +128,26 @@ test('una sola edizione corrente', () => {
     assert.deepEqual(result.issues.map((issue) => issue.path), ['editions[2].current']);
 });
 
+test('la call for speaker vuole il link e una chiusura dopo l’apertura', () => {
+    const empty = validateGlobalAzureIndex({ editions: [{ id: '2027', cfp: { url: '', opensOn: '', closesOn: '', note: '' } }] });
+    assert.equal(empty.ok, true);
+    assert.equal(empty.value.editions[0].cfp, undefined);
+
+    const result = validateGlobalAzureIndex({
+        editions: [
+            { id: '2027', cfp: { opensOn: '2026-10-01' } },
+            { id: '2026', cfp: { url: 'https://sessionize.com/ga', opensOn: '2026-02-01', closesOn: '2026-01-15' } }
+        ]
+    });
+    assert.equal(result.ok, false);
+    assert.deepEqual(result.issues.map((issue) => issue.path), ['editions[0].cfp.url', 'editions[1].cfp.closesOn']);
+
+    const ok = validateGlobalAzureIndex({
+        editions: [{ id: '2027', cfp: { url: 'https://sessionize.com/ga', closesOn: '2026-12-31', note: ' Proponi un talk ' } }]
+    });
+    assert.deepEqual(ok.value.editions[0].cfp, { url: 'https://sessionize.com/ga', closesOn: '2026-12-31', note: 'Proponi un talk' });
+});
+
 /* ----- contenuti di un'edizione ----- */
 
 test('GET di un’edizione legge il blob di quell’anno', async () => {

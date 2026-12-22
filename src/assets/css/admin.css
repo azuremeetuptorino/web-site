@@ -1292,12 +1292,17 @@
     color: var(--text-muted);
 }
 
-.ga-stats-grid input {
+.ga-stats-grid input,
+.ga-stats-grid textarea {
     padding: 0.5rem 0.6rem;
     font: inherit;
     border: 1px solid var(--border-color);
     border-radius: 6px;
 }
+
+.ga-cfp-grid .ga-cfp-url { grid-column: span 2; }
+
+.ga-cfp-grid .ga-cfp-note { grid-column: 1 / -1; }
 
 .ga-stats-footer {
     display: flex;

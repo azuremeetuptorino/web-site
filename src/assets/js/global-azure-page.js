@@ -7,7 +7,7 @@ import {
     visibleEditions, pickEdition, editionPhase,
     renderHeroMeta, renderHeroActions, statsFor, renderStats, renderEditionSwitch,
     renderSpeakers, renderGaSponsors, renderEditionCards, sectionOrder, editionStart,
-    isDedicatedHost, dedicatedHostHref
+    renderCallForSpeakers, isDedicatedHost, dedicatedHostHref
 } from './render-global-azure.js';
 import { initContentSections, normalizeContent } from './content-sections.js';
 import { initHeroNetwork } from './hero-network.js';
@@ -45,6 +45,8 @@ const el = {
     story: $('ga-story'),
     storyText: $('ga-story-text'),
     subnav: $('ga-subnav'),
+    cfpSection: $('call-for-speaker'),
+    cfp: $('ga-cfp'),
     agendaSection: $('agenda'),
     agenda: $('ga-agenda'),
     trackFilter: $('ga-track-filter'),
@@ -160,6 +162,9 @@ function renderAll() {
 
     el.storyText.textContent = edition.highlight ?? '';
     el.story.hidden = !edition.highlight;
+
+    el.cfp.innerHTML = renderCallForSpeakers(edition);
+    show(el.cfpSection, el.cfp.innerHTML !== '');
 
     sections.render();
     show(el.agendaSection, content.sessions.length > 0);

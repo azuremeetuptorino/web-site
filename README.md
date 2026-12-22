@@ -146,6 +146,17 @@ guardi. Sul sito i prossimi eventi vengono prima in ordine di data, poi i
 passati dal piu recente; `active: false` toglie un evento dalla pagina senza
 cancellarlo.
 
+### Call for speaker di Global Azure
+
+In **Admin → Global Azure**, apri la scheda dell'edizione e inserisci il
+link al modulo per candidarsi (per esempio su Sessionize). Le date di
+apertura e chiusura e il testo dell'invito sono facoltativi. Prima
+dell'apertura la pagina annuncia la data senza mostrare il pulsante per
+candidarsi; la chiusura include l'intera giornata, nel fuso di Torino.
+Senza una data di chiusura, le candidature si chiudono il giorno dell'evento
+se ne è stata impostata la data. Per rimuovere la call, svuota tutti i campi.
+Il link per candidarsi è distinto dall'ID Sessionize usato per importare l'agenda.
+
 ### Promemoria sui social
 
 Dalla scheda **Promemoria** dell'admin ogni evento in arrivo si ricorda su

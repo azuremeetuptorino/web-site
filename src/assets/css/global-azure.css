@@ -397,7 +397,9 @@ section.ga-story { padding: 3.5rem 1.5rem 0; background: var(--bg-light); }
 
 /* Per un'edizione conclusa sotto il racconto viene la galleria, al buio: senza
    spazio la riga blu del racconto finirebbe dritta contro il fondo scuro. */
-section.ga-story:has(+ .ga-section-dark) { padding-bottom: 3.5rem; }
+section.ga-story:has(+ .ga-section-dark),
+section.ga-story:has(+ .ga-cfp[hidden] + .ga-section-dark),
+section.ga-story:has(+ .ga-cfp:not([hidden])) { padding-bottom: 3.5rem; }
 
 .ga-story-text {
     max-width: 62ch;
@@ -407,6 +409,68 @@ section.ga-story:has(+ .ga-section-dark) { padding-bottom: 3.5rem; }
     color: var(--azure-dark);
     border-left: 4px solid var(--ga-blue);
     padding-left: 1.25rem;
+}
+
+/* ---------- Call for speaker ---------- */
+.ga-cfp-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+    border-radius: var(--ga-radius);
+    background:
+        radial-gradient(circle at 100% 0%, rgba(80, 230, 255, 0.14), transparent 55%),
+        linear-gradient(135deg, rgba(0, 120, 212, 0.08) 0%, rgba(134, 97, 197, 0.08) 100%);
+    border: 1px solid rgba(0, 120, 212, 0.18);
+    overflow: hidden;
+}
+
+.ga-cfp-body { flex: 1 1 420px; max-width: 760px; }
+
+.ga-cfp-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin-top: 1.25rem;
+}
+
+.ga-cfp-dates dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.ga-cfp-dates dd { margin: 0.15rem 0 0; font-weight: 600; color: var(--azure-dark); }
+
+.ga-cfp-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.ga-cfp-deadline {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(0, 120, 212, 0.1);
+    color: var(--ga-blue);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.ga-cfp-soon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--azure-dark);
 }
 
 /* =========================================

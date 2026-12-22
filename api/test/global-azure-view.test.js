@@ -102,3 +102,38 @@ test('una sessione puo occupare piu righe se la traccia non ha una collisione', 
     const long = view.renderAgenda(content).match(/<button[^>]+data-session="lunga"[\s\S]*?<\/button>/)?.[0];
     assert.match(long, /grid-row:1 \/ span 2/);
 });
+
+test('la call for speaker si apre e si chiude nei giorni di Torino', () => {
+    const cfp = { url: 'https://sessionize.com/ga-torino-2027', opensOn: '2026-10-01', closesOn: '2026-12-31' };
+    const edition = { id: '2027', year: 2027, date: '2027-04-17', cfp };
+
+    assert.equal(view.cfpPhase(edition, NOW), 'soon');
+    assert.equal(view.cfpPhase(edition, Date.parse('2026-10-01T08:00:00.000Z')), 'open');
+    assert.equal(view.cfpPhase(edition, Date.parse('2026-12-31T22:30:00.000Z')), 'open');
+    assert.equal(view.cfpPhase(edition, Date.parse('2026-12-31T23:30:00.000Z')), 'closed');
+    assert.equal(view.cfpDaysLeft(edition, Date.parse('2026-12-29T12:00:00.000Z')), 2);
+
+    assert.equal(view.cfpPhase({ ...edition, cfp: { ...cfp, url: 'javascript:alert(1)' } }, NOW), null);
+});
+
+test('senza chiusura la call resta aperta fino al giorno dell\'evento', () => {
+    const cfp = { url: 'https://sessionize.com/ga' };
+    assert.equal(view.cfpPhase({ id: '2027', date: '2027-04-17', cfp }, NOW), 'open');
+    assert.equal(view.cfpPhase({ id: '2026', date: '2026-09-30', cfp }, NOW), 'closed');
+    assert.equal(view.cfpPhase({ id: '2026', date: '2026-04-18', cfp }, NOW), 'closed');
+});
+
+test('a call aperta la hero invita prima a candidarsi', () => {
+    const edition = {
+        id: '2027', year: 2027, date: '2027-04-17',
+        registrationUrl: 'https://www.meetup.com/x',
+        cfp: { url: 'https://sessionize.com/ga', closesOn: '2026-12-31' }
+    };
+    const content = { sessions: [], photos: [] };
+    const html = view.renderHeroActions(edition, 'upcoming', content, NOW);
+    assert.match(html, /ga-btn-primary" href="#call-for-speaker"/);
+    assert.match(html, /ga-btn-ghost" href="https:\/\/www.meetup.com\/x"/);
+
+    assert.match(view.renderCallForSpeakers(edition, NOW), /href="https:\/\/sessionize.com\/ga"/);
+    assert.equal(view.renderCallForSpeakers({ ...edition, cfp: { ...edition.cfp, closesOn: '2026-09-01' } }, NOW), '');
+});

@@ -130,6 +130,88 @@ export function pickEdition(editions, wanted) {
 }
 
 /* ==========================================================
+   CALL FOR SPEAKER
+   ========================================================== */
+
+const DAY = 86400000;
+
+/**
+ * A che punto e la call for speaker dell'edizione, nel giorno di Torino:
+ * `soon` prima dell'apertura, `open` fino alla chiusura compresa, `closed`
+ * dopo. Senza chiusura resta aperta finche l'edizione non e cominciata.
+ * Senza link non c'e nessuna call: `null`.
+ */
+export function cfpPhase(edition, now = Date.now()) {
+    const cfp = edition?.cfp;
+    if (!safeUrl(cfp?.url, '')) return null;
+
+    const today = dayKey.format(new Date(now));
+    if (cfp.opensOn && today < cfp.opensOn) return 'soon';
+    if (cfp.closesOn) return today > cfp.closesOn ? 'closed' : 'open';
+    const phase = editionPhase(edition, now);
+    if (phase === 'upcoming') return 'open';
+    return phase === 'unknown' && !isEditionOver(edition, phase, now) ? 'open' : 'closed';
+}
+
+/** Giorni di calendario da oggi (Torino) alla chiusura: 0 vuol dire "chiude oggi". */
+export function cfpDaysLeft(edition, now = Date.now()) {
+    const closesOn = edition?.cfp?.closesOn;
+    if (!closesOn) return null;
+    const today = dayKey.format(new Date(now));
+    return Math.round((Date.parse(`${closesOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY);
+}
+
+function cfpDeadline(edition, now) {
+    const left = cfpDaysLeft(edition, now);
+    if (left === null) return null;
+    if (left === 0) return 'Chiude oggi';
+    if (left === 1) return 'Chiude domani';
+    return `Mancano ${left} giorni`;
+}
+
+/**
+ * Il corpo della sezione "Call for speaker". Vuoto quando la call e chiusa o
+ * non c'e: la pagina nasconde la sezione.
+ */
+export function renderCallForSpeakers(edition, now = Date.now()) {
+    const phase = cfpPhase(edition, now);
+    if (phase !== 'open' && phase !== 'soon') return '';
+
+    const { cfp } = edition;
+    const url = safeUrl(cfp.url, '');
+    const opens = formatEditionDate(cfp.opensOn);
+    const closes = formatEditionDate(cfp.closesOn);
+    const deadline = phase === 'open' ? cfpDeadline(edition, now) : null;
+    const note = cfp.note || (phase === 'open'
+        ? 'Hai un progetto, un’esperienza sul campo o una demo su Azure da raccontare? Proponi il tuo talk: cerchiamo speaker di ogni livello, anche alla prima esperienza sul palco.'
+        : 'Stiamo preparando la prossima edizione: segnati la data, a breve si apriranno le candidature per i talk.');
+
+    const dates = [
+        opens ? `<div><dt>Apertura</dt><dd>${escapeHtml(opens)}</dd></div>` : '',
+        closes ? `<div><dt>Chiusura</dt><dd>${escapeHtml(closes)}</dd></div>` : ''
+    ].join('');
+
+    const action = phase === 'open'
+        ? `<a class="ga-btn ga-btn-primary" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-mic" aria-hidden="true"></i> Proponi un talk</a>`
+        : `<p class="ga-cfp-soon"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Le candidature aprono ${escapeHtml(opens ? `${opens}` : 'a breve')}</p>`;
+
+    return `
+        <div class="ga-cfp-card" data-cfp-phase="${phase}">
+            <div class="ga-cfp-body">
+                <p class="ga-section-eyebrow">Call for speaker${phase === 'open' ? ' · aperta' : ''}</p>
+                <h2 class="ga-section-title">Porta il tuo talk a ${escapeHtml(edition.title || `Global Azure Torino ${edition.id}`)}</h2>
+                <p class="ga-section-lead">${escapeHtml(note)}</p>
+                ${dates ? `<dl class="ga-cfp-dates">${dates}</dl>` : ''}
+            </div>
+            <div class="ga-cfp-cta">
+                ${deadline ? `<span class="ga-cfp-deadline">${escapeHtml(deadline)}</span>` : ''}
+                ${action}
+            </div>
+        </div>`;
+}
+
+/* ==========================================================
    HERO E NUMERI
    ========================================================== */
 
@@ -151,11 +233,16 @@ export function renderHeroMeta(edition, phase) {
     return items.join('');
 }
 
-export function renderHeroActions(edition, phase, content) {
+export function renderHeroActions(edition, phase, content, now = Date.now()) {
     const actions = [];
+    // Mentre la call e aperta il primo invito e a candidarsi.
+    if (cfpPhase(edition, now) === 'open') {
+        actions.push(`<a class="ga-btn ga-btn-primary" href="#call-for-speaker">
+            <i class="bi bi-mic" aria-hidden="true"></i> Call for speaker</a>`);
+    }
     const registration = safeUrl(edition.registrationUrl, '');
     if (registration && phase !== 'past') {
-        actions.push(`<a class="ga-btn ga-btn-primary" href="${escapeHtml(registration)}" target="_blank" rel="noopener noreferrer">
+        actions.push(`<a class="ga-btn ${actions.length ? 'ga-btn-ghost' : 'ga-btn-primary'}" href="${escapeHtml(registration)}" target="_blank" rel="noopener noreferrer">
             <i class="bi bi-ticket-perforated" aria-hidden="true"></i> Registrati</a>`);
     }
     // A edizione conclusa le foto vengono prima dell'agenda, come in pagina.
@@ -562,7 +649,8 @@ export function renderTeaser(container, index, now = Date.now()) {
 
     const phase = editionPhase(edition, now);
     const when = formatEditionDate(edition.date);
-    const cta = {
+    const cfpOpen = cfpPhase(edition, now) === 'open';
+    const cta = cfpOpen ? 'Call for speaker aperta: proponi un talk' : {
         live: 'Segui la giornata',
         upcoming: 'Scopri il programma',
         past: 'Rivivi l’edizione: agenda e foto'
