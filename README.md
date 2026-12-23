@@ -148,13 +148,15 @@ cancellarlo.
 
 ### Call for speaker di Global Azure
 
-In **Admin → Global Azure**, apri la scheda dell'edizione e inserisci il
-link al modulo per candidarsi (per esempio su Sessionize). Le date di
+In **Admin → Global Azure**, apri la scheda dell'edizione, attiva **Abilita la
+call for speaker**, inserisci il link per candidarsi (per esempio su Sessionize)
+e salva l'indice delle edizioni. Le date di
 apertura e chiusura e il testo dell'invito sono facoltativi. Prima
 dell'apertura la pagina annuncia la data senza mostrare il pulsante per
 candidarsi; la chiusura include l'intera giornata, nel fuso di Torino.
 Senza una data di chiusura, le candidature si chiudono il giorno dell'evento
-se ne è stata impostata la data. Per rimuovere la call, svuota tutti i campi.
+se ne è stata impostata la data. Per nascondere la call senza perdere link,
+date e testo, disattiva l'interruttore e salva.
 Il link per candidarsi è distinto dall'ID Sessionize usato per importare l'agenda.
 
 ### Promemoria sui social

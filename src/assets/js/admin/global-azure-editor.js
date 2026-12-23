@@ -99,6 +99,7 @@ export const gaIndexEditor = createEditorCore({
                 field(row, 'registrationUrl').value = edition.registrationUrl ?? '';
                 field(row, 'coverUrl').value = edition.coverUrl ?? '';
                 field(row, 'sessionizeId').value = edition.sessionizeId ?? '';
+                field(row, 'cfp.enabled').checked = Boolean(edition.cfp?.url) && edition.cfp.enabled !== false;
                 for (const key of ['url', 'opensOn', 'closesOn', 'note']) {
                     field(row, `cfp.${key}`).value = edition.cfp?.[key] ?? '';
                 }
@@ -125,6 +126,7 @@ export const gaIndexEditor = createEditorCore({
                     coverUrl: value(row, 'coverUrl'),
                     sessionizeId: value(row, 'sessionizeId'),
                     cfp: {
+                        enabled: field(row, 'cfp.enabled').checked,
                         url: value(row, 'cfp.url'),
                         opensOn: value(row, 'cfp.opensOn'),
                         closesOn: value(row, 'cfp.closesOn'),

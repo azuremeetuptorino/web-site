@@ -139,11 +139,11 @@ const DAY = 86400000;
  * A che punto e la call for speaker dell'edizione, nel giorno di Torino:
  * `soon` prima dell'apertura, `open` fino alla chiusura compresa, `closed`
  * dopo. Senza chiusura resta aperta finche l'edizione non e cominciata.
- * Senza link non c'e nessuna call: `null`.
+ * Se e disabilitata o senza link, restituisce `null`.
  */
 export function cfpPhase(edition, now = Date.now()) {
     const cfp = edition?.cfp;
-    if (!safeUrl(cfp?.url, '')) return null;
+    if (cfp?.enabled === false || !safeUrl(cfp?.url, '')) return null;
 
     const today = dayKey.format(new Date(now));
     if (cfp.opensOn && today < cfp.opensOn) return 'soon';

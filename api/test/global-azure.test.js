@@ -145,7 +145,24 @@ test('la call for speaker vuole il link e una chiusura dopo l’apertura', () =>
     const ok = validateGlobalAzureIndex({
         editions: [{ id: '2027', cfp: { url: 'https://sessionize.com/ga', closesOn: '2026-12-31', note: ' Proponi un talk ' } }]
     });
-    assert.deepEqual(ok.value.editions[0].cfp, { url: 'https://sessionize.com/ga', closesOn: '2026-12-31', note: 'Proponi un talk' });
+    assert.deepEqual(ok.value.editions[0].cfp, { enabled: true, url: 'https://sessionize.com/ga', closesOn: '2026-12-31', note: 'Proponi un talk' });
+});
+
+test('la call disabilitata conserva i campi; abilitarla richiede il link', () => {
+    const cfp = { opensOn: '2026-12-01', closesOn: '2026-12-31', note: 'Proponi un talk' };
+    const disabled = { ...cfp, enabled: false, url: 'https://sessionize.com/ga' };
+    const draft = { ...cfp, enabled: false };
+    const result = validateGlobalAzureIndex({ editions: [
+        { id: '2027', cfp: disabled },
+        { id: '2028', cfp: draft },
+        { id: '2029', cfp: { enabled: false } }
+    ] });
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.value.editions.map((edition) => edition.cfp), [disabled, draft, undefined]);
+
+    const invalid = validateGlobalAzureIndex({ editions: [{ id: '2027', cfp: { enabled: true } }] });
+    assert.equal(invalid.ok, false);
+    assert.deepEqual(invalid.issues.map((issue) => issue.path), ['editions[0].cfp.url']);
 });
 
 /* ----- contenuti di un'edizione ----- */
